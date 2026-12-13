@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PredictMaint AI — Intelligent Engine Health Dashboard</title>
+  <meta name="description" content="Intelligent Multivariate Sensor Analytics for Predictive Maintenance. Real-time RUL prediction dashboard powered by ML on NASA C-MAPSS FD001." />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Chart.js + annotation plugin -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <!-- Favicon (inline SVG) -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚙</text></svg>" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ══════ ANIMATED BACKGROUND ══════ -->
+  <canvas id="particleCanvas" class="particle-canvas"></canvas>
+  <div class="gradient-orb orb-1"></div>
+  <div class="gradient-orb orb-2"></div>
+  <div class="gradient-orb orb-3"></div>
+
+  <!-- ══════ SIDEBAR ══════ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/>
+          </svg>
+        </div>
+        <div class="logo-text">
+          <span class="logo-title">PredictMaint</span>
+          <span class="logo-sub">AI Engine Analytics</span>
+        </div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" id="nav-overview" onclick="showPage('overview')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span>Overview</span>
+      </a>
+      <a href="#" class="nav-item" id="nav-engines" onclick="showPage('engines')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Engine Fleet</span>
+      </a>
+      <a href="#" class="nav-item" id="nav-sensors" onclick="showPage('sensors')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <span>Sensor Trends</span>
+      </a>
+      <a href="#" class="nav-item" id="nav-models" onclick="showPage('models')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+        <span>Model Performance</span>
+      </a>
+      <a href="#" class="nav-item" id="nav-predict" onclick="showPage('predict')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        <span>Live Predictor</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-divider"></div>
+      <div class="dataset-badge">
+        <div class="badge-dot"></div>
+        <span>NASA C-MAPSS FD001</span>
+      </div>
+      <div class="model-status">
+        <span class="status-dot active"></span>
+        <span>3 Models Active</span>
+      </div>
+      <div class="version-info">v2.0 &middot; 71 Features &middot; R&sup2;=0.94</div>
+    </div>
+  </aside>
+
+  <!-- ══════ MAIN CONTENT ══════ -->
+  <main class="main-content" id="mainContent">
+
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" onclick="toggleSidebar()" title="Toggle sidebar" aria-label="Toggle sidebar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><line x1="3" y1="18" x2="18" y2="18"/></svg>
+        </button>
+        <div class="breadcrumb">
+          <span class="breadcrumb-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          </span>
+          <span id="breadcrumb-text">Overview</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="live-badge">
+          <span class="pulse-dot"></span>
+          <span>Live Simulation</span>
+        </div>
+        <div class="topbar-time" id="topbarTime"></div>
+      </div>
+    </header>
+
+    <!-- ═══════ PAGE: OVERVIEW ═══════ -->
+    <section class="page active" id="page-overview">
+      <div class="page-header">
+        <div class="page-title-row">
+          <div>
+            <h1>Fleet Health Overview</h1>
+            <p class="page-subtitle">Real-time engine health monitoring across 100 turbofan engines</p>
+          </div>
+          <div class="header-badges">
+            <div class="tech-badge"><span>Random Forest</span></div>
+            <div class="tech-badge secondary"><span>71 Features</span></div>
+            <div class="tech-badge accent"><span>R&sup2; = 0.9396</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card kpi-critical" id="kpiCritical">
+          <div class="kpi-glow"></div>
+          <div class="kpi-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </div>
+          <div class="kpi-info">
+            <div class="kpi-value" id="kpi-critical">0</div>
+            <div class="kpi-label">Critical Engines</div>
+            <div class="kpi-sub">&lt; 30 cycles remaining</div>
+          </div>
+          <div class="kpi-sparkline" id="sparkCritical"></div>
+        </div>
+
+        <div class="kpi-card kpi-warning" id="kpiWarning">
+          <div class="kpi-glow"></div>
+          <div class="kpi-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          </div>
+          <div class="kpi-info">
+            <div class="kpi-value" id="kpi-warning">0</div>
+            <div class="kpi-label">Warning Engines</div>
+            <div class="kpi-sub">30 &ndash; 70 cycles remaining</div>
+          </div>
+        </div>
+
+        <div class="kpi-card kpi-healthy" id="kpiHealthy">
+          <div class="kpi-glow"></div>
+          <div class="kpi-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </div>
+          <div class="kpi-info">
+            <div class="kpi-value" id="kpi-healthy">0</div>
+            <div class="kpi-label">Healthy Engines</div>
+            <div class="kpi-sub">&gt; 70 cycles remaining</div>
+          </div>
+        </div>
+
+        <div class="kpi-card kpi-avg" id="kpiAvg">
+          <div class="kpi-glow"></div>
+          <div class="kpi-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          </div>
+          <div class="kpi-info">
+            <div class="kpi-value" id="kpi-avg">0</div>
+            <div class="kpi-label">Mean RUL</div>
+            <div class="kpi-sub">average cycles remaining</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts -->
+      <div class="charts-row">
+        <div class="chart-card wide">
+          <div class="chart-header">
+            <h3>RUL Distribution Across Fleet</h3>
+            <div class="chart-badges">
+              <span class="chart-badge">100 engines</span>
+              <span class="chart-badge accent">NASA FD001</span>
+            </div>
+          </div>
+          <canvas id="rulDistChart" height="110"></canvas>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header">
+            <h3>Fleet Health Composition</h3>
+          </div>
+          <canvas id="healthPieChart" height="220"></canvas>
+        </div>
+      </div>
+
+      <!-- Critical Alerts -->
+      <div class="alerts-section">
+        <div class="section-header">
+          <h2>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:20px;height:20px;vertical-align:middle;margin-right:8px"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            Critical Alerts
+          </h2>
+          <span class="badge-count" id="alerts-count">0 engines</span>
+        </div>
+        <div class="alerts-list" id="alertsList"></div>
+      </div>
+    </section>
+
+    <!-- ═══════ PAGE: ENGINE FLEET ═══════ -->
+    <section class="page" id="page-engines">
+      <div class="page-header">
+        <h1>Engine Fleet Status</h1>
+        <p class="page-subtitle">100 turbofan engines with predicted remaining useful life</p>
+      </div>
+
+      <div class="toolbar">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" class="search-input" id="engineSearch"
+                 placeholder="Search engine ID..." oninput="filterEngines()" />
+        </div>
+        <select class="filter-select" id="engineFilter" onchange="filterEngines()">
+          <option value="all">All Status</option>
+          <option value="critical">Critical Only</option>
+          <option value="warning">Warning Only</option>
+          <option value="healthy">Healthy Only</option>
+        </select>
+        <select class="filter-select" id="engineSort" onchange="filterEngines()">
+          <option value="rul-asc">RUL: Low to High</option>
+          <option value="rul-desc">RUL: High to Low</option>
+          <option value="engine-asc">Engine ID</option>
+        </select>
+      </div>
+
+      <div class="engine-grid" id="engineGrid"></div>
+    </section>
+
+    <!-- ═══════ PAGE: SENSOR TRENDS ═══════ -->
+    <section class="page" id="page-sensors">
+      <div class="page-header">
+        <h1>Sensor Trend Analysis</h1>
+        <p class="page-subtitle">Multivariate sensor degradation patterns across engine lifecycle</p>
+      </div>
+
+      <div class="controls-bar">
+        <div class="control-group">
+          <label for="sensorEngineSelect">Engine</label>
+          <select id="sensorEngineSelect" onchange="updateSensorChart()"></select>
+        </div>
+        <div class="control-group">
+          <label for="sensorSelect">Sensor Channel</label>
+          <select id="sensorSelect" onchange="updateSensorChart()">
+            <option value="sensor_2">Sensor 2 &mdash; Core Speed</option>
+            <option value="sensor_3">Sensor 3 &mdash; Fan Speed</option>
+            <option value="sensor_4">Sensor 4 &mdash; Burner Fuel Flow</option>
+            <option value="sensor_7">Sensor 7 &mdash; Total Pressure</option>
+            <option value="sensor_8">Sensor 8 &mdash; Bypass Ratio</option>
+            <option value="sensor_9">Sensor 9 &mdash; Bleed Enthalpy</option>
+            <option value="sensor_11">Sensor 11 &mdash; HP Turbine Cool</option>
+            <option value="sensor_12">Sensor 12 &mdash; LP Turbine Cool</option>
+            <option value="sensor_13">Sensor 13 &mdash; HP Turbine Temp</option>
+            <option value="sensor_14">Sensor 14 &mdash; LP Turbine Temp</option>
+            <option value="sensor_15">Sensor 15 &mdash; Fan Efficiency</option>
+            <option value="sensor_17">Sensor 17 &mdash; HP Turbine Eff.</option>
+            <option value="sensor_20">Sensor 20 &mdash; LP Turbine Eff.</option>
+            <option value="sensor_21">Sensor 21 &mdash; Fan Corrected Speed</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="viewMode">Signal Processing</label>
+          <select id="viewMode" onchange="updateSensorChart()">
+            <option value="raw">Raw Signal</option>
+            <option value="rolling">Rolling Mean (5-cycle)</option>
+            <option value="normalized">Min-Max Normalized</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="chart-card full-width sensor-chart-card">
+        <div class="chart-header" id="sensorChartHeader">
+          <h3>Sensor 2 &mdash; Engine 1</h3>
+          <span class="failure-badge">Failure at cycle <span id="failureCycle">&mdash;</span></span>
+        </div>
+        <canvas id="sensorTrendChart" height="100"></canvas>
+      </div>
+
+      <div class="sensor-stats-row" id="sensorStats"></div>
+    </section>
+
+    <!-- ═══════ PAGE: MODEL PERFORMANCE ═══════ -->
+    <section class="page" id="page-models">
+      <div class="page-header">
+        <h1>Model Performance Analysis</h1>
+        <p class="page-subtitle">Comparative evaluation of Random Forest, Gradient Boosting &amp; Neural Network</p>
+      </div>
+
+      <div class="model-cards" id="modelCards"></div>
+
+      <div class="charts-row">
+        <div class="chart-card">
+          <div class="chart-header"><h3>RMSE Comparison (Train vs Validation)</h3></div>
+          <canvas id="rmseChart" height="200"></canvas>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header"><h3>Predicted vs True RUL (Scatter)</h3></div>
+          <canvas id="scatterChart" height="200"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card full-width">
+        <div class="chart-header"><h3>Prediction Error Distribution (Predicted &minus; True)</h3></div>
+        <canvas id="errorDistChart" height="80"></canvas>
+      </div>
+    </section>
+
+    <!-- ═══════ PAGE: LIVE PREDICT ═══════ -->
+    <section class="page" id="page-predict">
+      <div class="page-header">
+        <h1>Live RUL Predictor</h1>
+        <p class="page-subtitle">Simulate engine sensor readings and get instant remaining useful life predictions</p>
+      </div>
+
+      <div class="predict-layout">
+        <div class="predict-inputs">
+          <div class="predict-inputs-header">
+            <h3>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px;vertical-align:middle;margin-right:6px"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              Sensor Inputs
+            </h3>
+            <div class="preset-buttons">
+              <button class="preset-btn" onclick="setPreset('healthy')">Healthy</button>
+              <button class="preset-btn warning" onclick="setPreset('degraded')">Degraded</button>
+              <button class="preset-btn danger" onclick="setPreset('critical')">Critical</button>
+            </div>
+          </div>
+          <p class="hint-text">Adjust normalized sensor values (0&ndash;1) or use presets to simulate engine states</p>
+          <div class="sliders-grid" id="sensorSliders"></div>
+          <button class="predict-btn" onclick="runPrediction()" id="predictBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            Predict RUL
+          </button>
+          <button class="reset-btn" onclick="resetSliders()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+            Reset to Defaults
+          </button>
+        </div>
+
+        <div class="predict-output">
+          <div class="rul-display">
+            <div class="rul-ring-container">
+              <svg class="rul-ring" viewBox="0 0 120 120">
+                <circle class="rul-ring-bg" cx="60" cy="60" r="54" />
+                <circle class="rul-ring-fill" id="rulRing" cx="60" cy="60" r="54"
+                        stroke-dasharray="339.292" stroke-dashoffset="339.292" />
+              </svg>
+              <div class="rul-ring-inner">
+                <div class="rul-number" id="rulResult">&mdash;</div>
+                <div class="rul-unit">cycles</div>
+              </div>
+            </div>
+            <div class="rul-label">Predicted Remaining Useful Life</div>
+            <div class="rul-status" id="rulStatus"></div>
+          </div>
+
+          <div class="prediction-details" id="predictionDetails" style="display:none">
+            <h4>Model Breakdown</h4>
+            <div class="detail-row"><span>Random Forest</span><span id="rfPred">&mdash;</span></div>
+            <div class="detail-row"><span>Gradient Boosting</span><span id="gbPred">&mdash;</span></div>
+            <div class="detail-row"><span>Neural Network (MLP)</span><span id="mlpPred">&mdash;</span></div>
+            <div class="detail-row highlight"><span>Ensemble Average</span><span id="ensemblePred">&mdash;</span></div>
+          </div>
+
+          <div class="recommendation-box" id="recommendationBox" style="display:none">
+            <div class="rec-icon" id="recIcon"></div>
+            <h4>Maintenance Recommendation</h4>
+            <p id="recommendationText"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
